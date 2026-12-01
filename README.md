@@ -1,0 +1,1 @@
+The purpose of this lab was to set up a layer 7 WAF Defense against PHP to Shell exploits. It uses ModSecurity, NGINX, and ContainerLab. Using specific rules, the defense blocks certain kinds of targeted attacks.
