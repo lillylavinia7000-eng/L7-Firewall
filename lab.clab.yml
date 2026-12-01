@@ -15,7 +15,6 @@ topology:
       - ip link set dev eth1 up
       - ip link set dev eth2 up
       - ip link set dev eth3 up
-      # TODO: Add bridge and interface setup commands in exec
 
     attacker:
       kind: linux
@@ -24,15 +23,13 @@ topology:
       - apk add --no-cache curl bash
       - ip link set dev eth1 up
       - ip addr add 10.0.1.1/24 dev eth1
-      # TODO: Configure attacker IP (10.0.1.1/24) and routing
 
     phpserver:
       kind: linux
       image: custom-php:latest
       exec:
       - ip link set dev eth1 up
-      - ip addr add 10.0.1.2/24 dev eth1# No need to configure ports for PHP containers, this will run a web server on port 80
-      # TODO: Configure backend PHP container IP (10.0.1.2/24)
+      - ip addr add 10.0.1.2/24 dev eth1
 
     waf:
       kind: linux
@@ -40,10 +37,11 @@ topology:
       env:
         BACKEND: "http://10.0.1.2:80"
         MODSEC_RULE_ENGINE: "On"
+      binds:
+        - rules/custom_rules.conf:/etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-CUSTOM.conf:ro        
       exec:
       - ip link set dev eth1 up
       - ip addr add 10.0.1.3/24 dev eth1
-      # TODO: Configure WAF proxy IP (10.0.1.3/24), environment variables, and rule binds
   
   links:
     - endpoints: ["attacker:eth1", "sw0:eth1"]
